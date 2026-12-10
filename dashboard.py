@@ -56,7 +56,10 @@ def require_api_key():
     if st.session_state.get("authed"):
         return
 
-    valid = [str(k) for k in (_secret("APP_API_KEYS", []) or [])]
+    configured = _secret("APP_API_KEYS", []) or []
+    if isinstance(configured, str):  # allow "key1,key2" as well as a list
+        configured = configured.split(",")
+    valid = [str(k).strip() for k in configured if str(k).strip()]
     locked_until = st.session_state.get("locked_until", 0)
     remaining = int(locked_until - time.time())
 
