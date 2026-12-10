@@ -4,8 +4,9 @@ import pandas as pd
 import streamlit as st
 import plotly.graph_objects as go
 import plotly.express as px
+import hmac
 import os
-import urllib3
+import time
 from dotenv import load_dotenv
 
 load_dotenv()
@@ -24,10 +25,7 @@ DECISION_BG = {
     "FAIL": "#fff1f2",
 }
 
-urllib3.disable_warnings(urllib3.exceptions.InsecureRequestWarning)
-
 session = requests.Session()
-session.verify = False
 # ── Page config ───────────────────────────────────────────────────────────────
 
 st.set_page_config(
@@ -35,6 +33,68 @@ st.set_page_config(
     layout="wide",
     initial_sidebar_state="expanded"
 )
+
+# ── Access gate ───────────────────────────────────────────────────────────────
+
+MAX_ATTEMPTS = 5
+LOCKOUT_SECONDS = 60
+
+
+def _secret(name, default=None):
+    try:
+        return st.secrets[name]
+    except Exception:  # no secrets file or key not set
+        return default
+
+
+def require_api_key():
+    """Block the app until the visitor enters a valid access key.
+
+    Keys come from st.secrets["APP_API_KEYS"]. If none are configured,
+    nobody gets in.
+    """
+    if st.session_state.get("authed"):
+        return
+
+    valid = [str(k) for k in (_secret("APP_API_KEYS", []) or [])]
+    locked_until = st.session_state.get("locked_until", 0)
+    remaining = int(locked_until - time.time())
+
+    st.markdown("### Ginja Claims Engine")
+    st.caption("Access is restricted. Enter your access key to continue.")
+
+    if remaining > 0:
+        st.error(f"Too many failed attempts. Try again in {remaining}s.")
+        st.stop()
+
+    with st.form("login"):
+        supplied = st.text_input("Access key", type="password")
+        submitted = st.form_submit_button("Enter")
+
+    if submitted:
+        ok = False
+        for key in valid:  # check all keys so timing does not leak which matched
+            if hmac.compare_digest(supplied.encode(), key.encode()):
+                ok = True
+        if ok:
+            st.session_state["authed"] = True
+            st.session_state["failures"] = 0
+            st.rerun()
+        failures = st.session_state.get("failures", 0) + 1
+        st.session_state["failures"] = failures
+        if failures >= MAX_ATTEMPTS:
+            st.session_state["locked_until"] = time.time() + LOCKOUT_SECONDS
+            st.session_state["failures"] = 0
+        st.error("Invalid access key.")
+    st.stop()
+
+
+require_api_key()
+
+_backend_key = _secret("BACKEND_API_KEY")
+if _backend_key:
+    session.headers.update({"X-API-Key": str(_backend_key)})
+
 
 # ── Global styles ─────────────────────────────────────────────────────────────
 

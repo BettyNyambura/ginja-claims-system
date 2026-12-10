@@ -289,3 +289,9 @@ This prototype was built to demonstrate real production thinking, not just a wor
 - Synthetic data fraud patterns are grounded in real healthcare fraud research (tariff inflation, claim mills, ghost patients)
 - PDF extraction degrades gracefully — digital PDFs use a fast local parser, scanned documents escalate to a vision model, and failures return clear validation errors rather than silent bad data
 - The decision reason field is always computed from the actual claim values, not generic feature names, so every output is human-readable and auditable
+
+## Access control
+
+- **Dashboard:** set `APP_API_KEYS` (a list) in Streamlit secrets; visitors must enter one of them. With no keys configured, nobody can enter.
+- **API:** every route except `/api/v1/health` requires an `X-API-Key` header matching one of the comma-separated keys in the `API_KEYS` environment variable.
+- The dashboard sends `BACKEND_API_KEY` to the API. See `.streamlit/secrets.toml.example`. Generate keys with `python3 -c "import secrets; print(secrets.token_urlsafe(32))"`.

@@ -11,6 +11,7 @@ from app.core.decision import adjudicate
 from app.extraction.pdf_parser import parse_invoice, validate_extraction
 
 router = APIRouter()
+public_router = APIRouter()
 
 
 # ── Request / Response schemas ────────────────────────────────────────────────
@@ -157,7 +158,7 @@ async def adjudicate_pdf(file: UploadFile = File(...)):
     }
 
 
-@router.get("/health")
+@public_router.get("/health")
 def health_check():
     """Simple health check endpoint."""
     return {"status": "ok", "service": "Ginja Claims Engine"}
