@@ -161,4 +161,4 @@ async def adjudicate_pdf(file: UploadFile = File(...)):
 @public_router.get("/health")
 def health_check():
     """Simple health check endpoint."""
-    return {"status": "ok", "service": "Ginja Claims Engine"}
+    return {"status": "ok", "service": "Claims Adjudication Studio"}

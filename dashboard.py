@@ -29,7 +29,7 @@ session = requests.Session()
 # ── Page config ───────────────────────────────────────────────────────────────
 
 st.set_page_config(
-    page_title="Ginja Claims Engine",
+    page_title="Claims Adjudication Studio",
     layout="wide",
     initial_sidebar_state="expanded"
 )
@@ -60,7 +60,7 @@ def require_api_key():
     locked_until = st.session_state.get("locked_until", 0)
     remaining = int(locked_until - time.time())
 
-    st.markdown("### Ginja Claims Engine")
+    st.markdown("### Claims Adjudication Studio")
     st.caption("Access is restricted. Enter your access key to continue.")
 
     if remaining > 0:
@@ -277,7 +277,7 @@ def color_decision(val):
 with st.sidebar:
     st.markdown("""
     <div style="padding: 8px 0 16px">
-        <p style="font-size:1.4rem; font-weight:800; margin:0; letter-spacing:0.5px">Ginja Claims</p>
+        <p style="font-size:1.4rem; font-weight:800; margin:0; letter-spacing:0.5px">Claims Studio</p>
         <p style="font-size:0.8rem; opacity:0.7; margin:0">AI-powered adjudication engine</p>
     </div>
     """, unsafe_allow_html=True)
