@@ -1,4 +1,4 @@
-# Ginja Claims Engine
+# Claims Adjudication Studio
 
 An AI-powered healthcare claims adjudication prototype built for Ginja AI / Eden Care.
 

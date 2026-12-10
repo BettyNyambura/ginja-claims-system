@@ -3,7 +3,7 @@ from app.api.routes import public_router, router
 from app.core.auth import require_api_key
 
 app = FastAPI(
-    title="Ginja Claims Engine",
+    title="Claims Adjudication Studio",
     description="AI-powered healthcare claims adjudication system for emerging markets.",
     version="1.0.0",
 )
