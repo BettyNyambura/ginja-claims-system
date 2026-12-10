@@ -1,5 +1,6 @@
-from fastapi import FastAPI
-from app.api.routes import router
+from fastapi import Depends, FastAPI
+from app.api.routes import public_router, router
+from app.core.auth import require_api_key
 
 app = FastAPI(
     title="Ginja Claims Engine",
@@ -7,7 +8,8 @@ app = FastAPI(
     version="1.0.0",
 )
 
-app.include_router(router, prefix="/api/v1")
+app.include_router(public_router, prefix="/api/v1")
+app.include_router(router, prefix="/api/v1", dependencies=[Depends(require_api_key)])
 
 
 if __name__ == "__main__":

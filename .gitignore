@@ -3,3 +3,4 @@ __pycache__/
 tests/
 deploy.ps1
 .env
+.streamlit/secrets.toml
